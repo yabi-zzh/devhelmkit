@@ -37,6 +37,9 @@ devhelmkit 为 HarmonyOS 设备提供 UI 自动化测试能力。通过 `hdc` �
 - **图像匹配**：模板匹配（多尺度 + 颜色校验）和特征匹配（SIFT/ORB）
 - **OCR**：通过 RapidOCR（ONNX Runtime）识别屏幕文本
 - **控件查找**：uitest 设备端 RPC 查找 + 客户端 XPath / 控件树属性解析
+- **滚动查找**:定向滑动查找(`scroll_search`)与设备端原生 `scrollSearch`
+- **坐标灵活**:像素坐标与百分比坐标混用,区域按比例滑动(`swipe_ext`)
+- **性能监控**:通过设备端 `SP_daemon` 采集 FPS / CPU / GPU / 内存 / 网络,可导出 Excel
 - **屏幕录制**：JPEG 帧捕获与 MP4 编码
 - **资源管理**：自动清理 socket/端口转发，可选停止守护进程
 - **网页版 UIViewer**：本地双端口 Web 服务，实时投屏、控件定位与操作录制
@@ -111,7 +114,7 @@ devhelmkit-uiviewer --perf
 
 ### 前置条件
 
-- **Python 3.11+**（Windows / Linux / macOS）
+- **Python 3.10+**（Windows / Linux / macOS）
 - **HarmonyOS 设备**，已开启开发者模式和 USB 调试
 - **hdc**（HarmonyOS Device Connector）— 用于设备通信
 
@@ -158,8 +161,9 @@ pip install -e .
 
 | 包 | 用途 |
 |----|------|
-| `Pillow>=9.0.0` | 截图处理 |
+| `Pillow>=10.0.0` | 截图处理 |
 | `lxml>=5.0.0` | 标准 XPath 1.0 控件树查询 |
+| `openpyxl>=3.1.0` | 性能监控数据导出 Excel |
 
 > **基础安装即包含原生自动化能力**：控件查找/操作、设备控制、手势、事件监听、屏幕录制等核心功能无需任何额外依赖。
 
@@ -308,6 +312,30 @@ d(text="A").drag_to_component(d(text="B"))
 # 获取属性
 print(d(text="标题").info)
 print(d(text="标题").bounds)
+
+# 滚动查找:List 内上滑找“隐私和安全”
+item = d(type="List").scroll_search(text="隐私和安全", direction="up")
+
+# 等价写法:在指定容器内滚动查找
+item = d.find_component({"text": "隐私和安全"}, scroll_target={"type": "List"})
+
+# 特殊场景可切到设备端原生 scrollSearch
+item = d(type="List").scroll_search(text="系统", native=True)
+```
+
+### 性能监控
+
+通过设备端 `SP_daemon` 采集目标应用的 FPS / CPU / GPU / 内存 / 网络。
+
+```python
+# 开始采集(包名需手动传入)
+d.start_perf_monitor("com.example.app")
+
+# ... 执行业务操作 ...
+
+# 停止并导出 Excel(不传 path 则只返回采样点列表)
+points = d.stop_perf_monitor("./perf_report.xlsx")
+print(len(points), "个采样点")
 ```
 
 ### 图像匹配
@@ -358,9 +386,22 @@ for r in results:
 
 ### 手势
 
+坐标支持像素与百分比混用:每轴取值在 `[-1, 1]` 内时按屏幕边长换算,否则视为像素。
+
 ```python
-# 滑动
+# 像素坐标滑动
 d.swipe(100, 500, 100, 100)
+
+# 百分比坐标:屏幕中央上滑
+d.swipe(0.5, 0.8, 0.5, 0.2)
+
+# 屏幕中心点击
+d.click(0.5, 0.5)
+
+# 按比例在指定区域内方向滑动
+d.swipe_ext("up")
+d.swipe_ext("up", scale=0.6)
+d.swipe_ext("up", box=(0.2, 0.2, 0.8, 0.8))
 
 # 双指滑动
 d.two_finger_swipe((0, 400), (200, 400), (880, 400), (680, 400))

@@ -5,6 +5,25 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.6.1]
+
+### 新增
+
+- 控件新增定向滚动查找:`scroll_search(target, direction=None, max_swipes=20, speed=600, native=False)`。默认走客户端定向滑动查找,可指定手指滑动方向并对滑动次数设上限;`native=True` 走设备端 `Component.scrollSearch`(仅 `vertical`/`offset`,无法指定方向)。查找前先判断目标是否已在屏上,命中返回已绑定引用的控件。
+- `find_component()` 支持 `scroll_target` 参数:传入时在对应可滚动容器内执行滚动查找(等价于 `容器.scroll_search(target)`),未传时行为不变。
+- Driver 新增 `swipe_ext(direction, scale=0.8, box=None, duration=0.5)`:按比例在全屏或指定矩形内方向滑动,相比 `swipe_dir()` 的像素距离更易跨分辨率复用。
+- `click()` / `long_click()` / `double_click()` / `swipe()` / `drag()` 的坐标支持百分比:每轴取值在 `[-1, 1]` 内时按屏幕边长换算,否则视为像素。如 `d.click(0.5, 0.5)` 即点击屏幕中心。
+- 应用性能监控:`start_perf_monitor(package_name)`、`stop_perf_monitor(path=None)`、`is_perf_monitor_running()`。通过设备端 `SP_daemon` 采集 FPS / CPU / GPU / 内存 / 网络;`stop_perf_monitor()` 传入路径时导出双层表头 Excel。新增基础依赖 `openpyxl>=3.1.0`。
+
+### 变更
+
+- 最低支持版本由 Python 3.11 放宽为 **Python 3.10**(`requires-python = ">=3.10"`),源码未使用 3.11 独占特性。`Pillow` 下限由 `>=12.2.0` 调整为 `>=10.0.0`(Pillow 12.x 仅支持 Python 3.10+,原下限与版本要求相互冲突)。
+- 新增 `hdc` 底层 `spawn_shell()`,用于需要持续读取 stdout 的长驻命令(如性能监控)。
+
+### 修复
+
+- 修复 0.6.0 在 Python 3.8 / 3.9 / 3.10 下完全无法安装的问题:该版本元数据声明 `Requires-Python >=3.11`,旧解释器会跳过 0.6.0 并报 `No matching distribution found`;同时 `Pillow>=12.2.0` 会把门槛进一步顶高。放宽版本要求后 3.10+ 均可正常安装。
+
 ## [0.6.0]
 
 ### 修复
@@ -20,6 +39,7 @@
 
 ### 变更
 
+- 最低支持版本由 Python 3.8 收紧为 **Python 3.10**(`requires-python = ">=3.10"`)。用 3.10 及更早的解释器安装 0.6.0 会被直接跳过并报 `No matching distribution found`;停留在旧解释器的用户请继续使用 0.5.0。
 - 选择器新增 `instance`（第 N 个匹配，0 起）；`index` 与 `text_matches_flags` 不再静默忽略，传入抛 `DevhelmError`（迁移：改用 `instance`，正则 flags 内联如 `(?i)`）。
 - `pull_file()` 返回实际保存的本地路径。
 - `HdcDevice.close()` 为终态操作，关闭后调用抛 `DeviceConnectError`。
@@ -123,6 +143,7 @@
 - 采用 src layout 目录结构（包源码位于 `src/devhelmkit/`）。
 - `license` 声明改用 SPDX 表达式格式。
 
+[0.6.1]: https://github.com/yabi-zzh/devhelmkit/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/yabi-zzh/devhelmkit/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/yabi-zzh/devhelmkit/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/yabi-zzh/devhelmkit/compare/v0.4.0...v0.4.1

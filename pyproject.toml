@@ -9,7 +9,7 @@ description = "跨平台 UI 自动化框架，当前聚焦 HarmonyOS"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 authors = [
     { name = "devhelmkit contributors" },
 ]
@@ -19,12 +19,13 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Software Development :: Testing",
 ]
 dependencies = [
-    "Pillow>=12.2.0",
+    "Pillow>=10.0.0",
     "lxml>=5.0.0",
     "openpyxl>=3.1.0",
 ]
